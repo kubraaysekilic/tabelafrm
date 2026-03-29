@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CBS Saha Formu — BM461</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  :root {
+    --bg:#0f0f0f; --surface:#1a1a1a; --surface2:#222222; --border:#2e2e2e;
+    --green:#c8f165; --red:#f16565; --blue:#65b4f1; --purple:#c065f1; --yellow:#f1c765;
+    --text:#f0ede6; --muted:#888;
+    --mono:'Space Mono',monospace; --body:'DM Sans',sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:var(--body);min-height:100vh;padding:20px 16px 80px;}
+
+  .tab-nav{display:flex;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:5px;margin-bottom:22px;}
+  .tab-btn{flex:1;padding:10px 6px;border-radius:10px;border:none;background:transparent;color:var(--muted);font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;cursor:pointer;transition:all .2s;text-align:center;}
+  .tab-btn .n{display:inline-block;margin-left:4px;background:var(--surface2);border-radius:100px;padding:1px 6px;font-size:9px;color:var(--muted);}
+  .tab-btn.am{background:rgba(200,241,101,.12);color:var(--green);}
+  .tab-btn.ao{background:rgba(192,101,241,.12);color:var(--purple);}
+
+  .panel{display:none;} .panel.active{display:block;}
+
+  .hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;border-bottom:1px solid var(--border);padding-bottom:16px;}
+  .hdr-l h1{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;}
+  .hdr-l p{font-size:11px;color:var(--muted);margin-top:3px;font-family:var(--mono);}
+  .ctr{font-family:var(--mono);font-size:24px;font-weight:700;line-height:1;}
+  .ctr span{display:block;font-size:9px;color:var(--muted);font-weight:400;text-align:right;margin-top:2px;}
+
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:12px;}
+  .slabel{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;margin-bottom:13px;display:flex;align-items:center;gap:8px;}
+  .slabel::after{content:'';flex:1;height:1px;background:var(--border);}
+  .fg{margin-bottom:16px;}
+  .fl{font-size:13px;font-weight:500;color:var(--text);margin-bottom:6px;display:flex;align-items:center;gap:5px;}
+  .dot{width:5px;height:5px;border-radius:50%;display:inline-block;}
+  .dg{background:var(--green);} .dp{background:var(--purple);}
+  .fh{font-size:11px;color:var(--muted);margin-bottom:6px;}
+
+  input[type=text],textarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:11px 13px;color:var(--text);font-family:var(--mono);font-size:13px;outline:none;transition:border-color .2s;}
+  input[type=text]:focus,textarea:focus{border-color:var(--green);}
+  input::placeholder,textarea::placeholder{color:var(--muted);}
+  textarea{resize:vertical;min-height:72px;}
+
+  .cg{display:flex;flex-wrap:wrap;gap:7px;}
+  .chip{padding:7px 13px;border-radius:100px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:var(--body);font-size:12px;cursor:pointer;transition:all .15s;user-select:none;}
+  .chip:hover{border-color:var(--text);color:var(--text);}
+  .sg{border-color:var(--green);color:var(--green);background:rgba(200,241,101,.08);}
+  .sr{border-color:var(--red);color:var(--red);background:rgba(241,101,101,.08);}
+  .sb{border-color:var(--blue);color:var(--blue);background:rgba(101,180,241,.08);}
+  .sy{border-color:var(--yellow);color:var(--yellow);background:rgba(241,199,101,.08);}
+  .sp{border-color:var(--purple);color:var(--purple);background:rgba(192,101,241,.08);}
+
+  .stars{display:flex;gap:7px;}
+  .star{width:40px;height:40px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;font-family:var(--mono);font-weight:700;}
+  .star:hover,.star.on{border-color:var(--yellow);color:var(--yellow);background:rgba(241,199,101,.12);}
+
+  hr{border:none;border-top:1px solid var(--border);margin:4px 0 16px;}
+
+  .sbadge{display:inline-flex;align-items:center;gap:5px;padding:5px 13px;border-radius:100px;font-family:var(--mono);font-size:10px;font-weight:700;margin-top:4px;transition:all .3s;}
+  .bi{background:rgba(200,241,101,.12);color:var(--green);border:1px solid rgba(200,241,101,.3);}
+  .bs{background:rgba(241,101,101,.12);color:var(--red);border:1px solid rgba(241,101,101,.3);}
+  .bb{background:rgba(241,199,101,.12);color:var(--yellow);border:1px solid rgba(241,199,101,.3);}
+
+  .btnrow{display:flex;gap:9px;margin-top:4px;}
+  .btn{flex:1;padding:12px;border-radius:12px;border:none;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:all .15s;}
+  .bg2{background:var(--green);color:#0f0f0f;} .bg2:hover{background:#d4f57a;transform:translateY(-1px);}
+  .bp2{background:var(--purple);color:#0f0f0f;} .bp2:hover{background:#cf85f5;transform:translateY(-1px);}
+  .bn{background:transparent;color:var(--text);border:1px solid var(--border);} .bn:hover{border-color:var(--text);}
+  .btn:active{transform:translateY(0);}
+
+  .gpsbtn{margin-top:7px;padding:7px 13px;border-radius:100px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:var(--body);font-size:12px;cursor:pointer;transition:all .15s;}
+  .gpsbtn:hover{border-color:var(--blue);color:var(--blue);}
+
+  .svsec{margin-top:24px;}
+  .svhdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;}
+  .svtitle{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;}
+  .svcnt{font-family:var(--mono);font-size:10px;background:var(--surface2);padding:3px 9px;border-radius:100px;border:1px solid var(--border);}
+  .svcnt.cg2{color:var(--green);} .svcnt.cp2{color:var(--purple);}
+
+  .si{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:9px;}
+  .sil{flex:1;min-width:0;}
+  .sino{font-family:var(--mono);font-size:10px;color:var(--muted);margin-bottom:2px;}
+  .siloc{font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .simeta{font-size:11px;color:var(--muted);margin-top:2px;}
+  .sstatus{font-family:var(--mono);font-size:10px;font-weight:700;padding:3px 9px;border-radius:100px;white-space:nowrap;}
+  .sti{background:rgba(200,241,101,.12);color:var(--green);}
+  .sts{background:rgba(241,101,101,.12);color:var(--red);}
+  .stb{background:rgba(241,199,101,.12);color:var(--yellow);}
+  .sto{background:rgba(192,101,241,.12);color:var(--purple);}
+  .dln{background:transparent;border:1px solid var(--border);border-radius:8px;color:var(--muted);padding:5px 9px;font-size:10px;cursor:pointer;font-family:var(--mono);transition:all .15s;white-space:nowrap;}
+  .dln:hover{border-color:var(--blue);color:var(--blue);}
+
+  .empty{text-align:center;padding:26px 16px;color:var(--muted);font-size:13px;border:1px dashed var(--border);border-radius:12px;}
+  .empty .ic{font-size:24px;margin-bottom:7px;}
+
+  .infostrip{border-left:3px solid var(--purple);background:rgba(192,101,241,.06);border-radius:0 10px 10px 0;padding:10px 13px;margin-bottom:14px;font-size:12px;color:var(--muted);line-height:1.6;}
+  .infostrip strong{color:var(--purple);font-weight:500;}
+
+  .ec{position:fixed;top:-9999px;left:0;width:460px;background:#1a1a1a;border-radius:18px;padding:26px;font-family:'DM Sans',sans-serif;color:#f0ede6;}
+  .ech{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #2e2e2e;padding-bottom:13px;margin-bottom:17px;}
+  .ect{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;}
+  .ecg{color:#c8f165;} .ecp{color:#c065f1;}
+  .ecno{font-family:'Space Mono',monospace;font-size:20px;font-weight:700;}
+  .ecgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:13px;}
+  .eck{font-family:'Space Mono',monospace;font-size:9px;color:#666;letter-spacing:.1em;text-transform:uppercase;margin-bottom:3px;}
+  .ecv{font-size:13px;font-weight:500;color:#f0ede6;}
+  .ecf{margin-bottom:12px;}
+  .ecbadge{display:inline-flex;align-items:center;gap:4px;padding:5px 13px;border-radius:100px;font-family:'Space Mono',monospace;font-size:10px;font-weight:700;}
+  .ecbi{background:rgba(200,241,101,.15);color:#c8f165;border:1px solid rgba(200,241,101,.35);}
+  .ecbs{background:rgba(241,101,101,.15);color:#f16565;border:1px solid rgba(241,101,101,.35);}
+  .ecbb{background:rgba(241,199,101,.15);color:#f1c765;border:1px solid rgba(241,199,101,.35);}
+  .ecbo{background:rgba(192,101,241,.15);color:#c065f1;border:1px solid rgba(192,101,241,.35);}
+  .ecfoot{margin-top:14px;padding-top:11px;border-top:1px solid #2e2e2e;display:flex;justify-content:space-between;align-items:center;}
+  .ecft{font-family:'Space Mono',monospace;font-size:9px;color:#444;}
+  .strs{color:#f1c765;font-size:13px;letter-spacing:2px;}
+
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--green);color:#0f0f0f;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.06em;padding:11px 22px;border-radius:100px;transition:transform .3s cubic-bezier(.34,1.56,.64,1);z-index:9999;white-space:nowrap;}
+  .toast.show{transform:translateX(-50%) translateY(0);}
+  .toast.pt{background:var(--purple);}
+</style>
+</head>
+<body>
+
+<div class="tab-nav">
+  <button class="tab-btn am" id="tab-m" onclick="switchTab('m')">Mevcut Tabela<span class="n" id="cnt-m">0</span></button>
+  <button class="tab-btn"    id="tab-o" onclick="switchTab('o')">Tabela Önerisi<span class="n" id="cnt-o">0</span></button>
+</div>
+
+<div class="panel active" id="panel-m">
+  <div class="hdr">
+    <div class="hdr-l"><h1 style="color:var(--green)">Mevcut Tabela</h1><p>GIS Saha Formu · BM461</p></div>
+    <div class="ctr" style="color:var(--green)" id="ctrM">T01<span>aktif form</span></div>
+  </div>
+
+  <div class="card">
+    <div class="slabel">Kimlik & Konum</div>
+
+    <div class="fg"><div class="fl"><span class="dot dg"></span>Tabela Numarası</div>
+    <input type="text" id="m_no" placeholder="Örn: T01" oninput="upCtr('m_no','ctrM')"></div>
+
+    <div class="fg"><div class="fl"><span class="dot dg"></span>Konum Açıklaması</div>
+    <input type="text" id="m_lok" placeholder="Örn: Mühendislik Fakültesi ana kapısı sol taraf"></div>
+
+    <div class="fg"><div class="fl"><span class="dot dg"></span>GPS Koordinatı</div>
+    <div class="fh">Google Maps'te uzun bas → kopyala, ya da aşağıdaki butonu kullan</div>
+    <input type="text" id="m_gps" placeholder="Örn: 37.8742, 32.4934">
+    <button class="gpsbtn" onclick="getGPS('m_gps')">Konumumu Otomatik Al</button></div>
+
+    <hr><div class="slabel">Tabela Özellikleri</div>
+
+    <div class="fg"><div class="fl"><span class="dot dg"></span>Tabela Dili</div>
+    <div class="cg" id="g_dil">
+      <button class="chip" onclick="sc(this,'g_dil','sb')">Sadece Türkçe</button>
+      <button class="chip" onclick="sc(this,'g_dil','sb')">Sadece İngilizce</button>
+      <button class="chip" onclick="sc(this,'g_dil','sb')">İkisi birden</button>
+      <button class="chip" onclick="sc(this,'g_dil','sb')">Sadece ok/sembol</button>
+    </div></div>
+
+    <div class="fg"><div class="fl"><span class="dot dg"></span>Tabela Tipi</div>
+    <div class="cg" id="g_tip">
+      <button class="chip" onclick="sc(this,'g_tip','sb')">Direk üstü levha</button>
+      <button class="chip" onclick="sc(this,'g_tip','sb')">Duvara monte</button>
+      <button class="chip" onclick="sc(this,'g_tip','sb')">Zemine gömülü</button>
+      <button class="chip" onclick="sc(this,'g_tip','sb')">Elektronik / LED</button>
+    </div></div>
+
+    <hr><div class="slabel">Değerlendirme</div>
+
+    <div class="fg"><div class="fl"><span class="dot dg"></span>Okunabilirlik</div>
+    <div class="fh">1 = hiç okunamıyor &nbsp;·&nbsp; 5 = çok net</div>
+    <div class="stars" id="g_oku">
+      <button class="star" onclick="setStar(1)">1</button>
+      <button class="star" onclick="setStar(2)">2</button>
+      <button class="star" onclick="setStar(3)">3</button>
+      <button class="star" onclick="setStar(4)">4</button>
+      <button class="star" onclick="setStar(5)">5</button>
+    </div></div>
+
+    <div class="fg"><div class="fl"><span class="dot dg"></span>Bakım Durumu</div>
+    <div class="cg" id="g_bak">
+      <button class="chip" onclick="sc(this,'g_bak','sg')">İyi</button>
+      <button class="chip" onclick="sc(this,'g_bak','sy')">Boyası solmuş</button>
+      <button class="chip" onclick="sc(this,'g_bak','sy')">Hasarlı / kırık</button>
+      <button class="chip" onclick="sc(this,'g_bak','sr')">Düşmüş / yok</button>
+    </div></div>
+
+    <div class="fg"><div class="fl"><span class="dot dg"></span>Yön Doğruluğu</div>
+    <div class="fh">Oku takip edersen gerçekten o yere gidiyor musun?</div>
+    <div class="cg" id="g_yon">
+      <button class="chip" onclick="sc(this,'g_yon','sg')">Evet, doğru</button>
+      <button class="chip" onclick="sc(this,'g_yon','sr')">Hayır, yanlış</button>
+      <button class="chip" onclick="sc(this,'g_yon','sy')">Emin olamadım</button>
+    </div></div>
+
+    <div class="fg"><div class="fl"><span class="dot dg"></span>Görünürlük</div>
+    <div class="cg" id="g_gor">
+      <button class="chip" onclick="sc(this,'g_gor','sg')">Kolayca görünüyor</button>
+      <button class="chip" onclick="sc(this,'g_gor','sy')">Zor fark ediliyor</button>
+      <button class="chip" onclick="sc(this,'g_gor','sr')">Görmek çok zor</button>
+    </div></div>
+
+    <hr><div class="slabel">Fotoğraf & Notlar</div>
+
+    <div class="fg"><div class="fl"><span class="dot dg"></span>Ek Notlar</div>
+    <textarea id="m_not" placeholder="Örn: Ağaç dalları tabelayı kapatıyor..."></textarea></div>
+
+    <div id="mbadge" style="margin-bottom:16px;display:none;"></div>
+
+    <div class="btnrow">
+      <button class="btn bg2" onclick="savM()">Kaydet + İndir</button>
+      <button class="btn bn"  onclick="newM()">＋ Yeni</button>
+    </div>
+  </div>
+
+  <div class="svsec">
+    <div class="svhdr"><div class="svtitle">Kaydedilen Tabelalar</div><div class="svcnt cg2" id="cnt-m-lbl">0 kayıt</div></div>
+    <div id="list-m"><div class="empty">Henüz kayıt yok.</div></div>
+  </div>
+</div>
+
+<div class="panel" id="panel-o">
+  <div class="hdr">
+    <div class="hdr-l"><h1 style="color:var(--purple)">Tabela Önerisi</h1><p>GIS Saha Formu · BM461</p></div>
+    <div class="ctr" style="color:var(--purple)" id="ctrO">O01<span>aktif öneri</span></div>
+  </div>
+
+  <div class="infostrip"><strong>Bu form ne için?</strong> "Burada tabela yok ama olsaydı çok iyi olurdu" dediğin yerleri kaydet. Bunlar QGIS'te <strong>öneri noktaları katmanı</strong> olarak haritaya işlenecek.</div>
+
+  <div class="card">
+    <div class="slabel">Kimlik & Konum</div>
+
+    <div class="fg"><div class="fl"><span class="dot dp"></span>Öneri Numarası</div>
+    <input type="text" id="o_no" placeholder="Örn: O01" oninput="upCtr('o_no','ctrO')"></div>
+
+    <div class="fg"><div class="fl"><span class="dot dp"></span>Konum Açıklaması</div>
+    <div class="fh">Tabela eksik olan nokta tam olarak nerede?</div>
+    <input type="text" id="o_lok" placeholder="Örn: Kütüphane ile yemekhane arasındaki yol kavşağı"></div>
+
+    <div class="fg"><div class="fl"><span class="dot dp"></span>GPS Koordinatı</div>
+    <div class="fh">O noktada dur ve konumunu al</div>
+    <input type="text" id="o_gps" placeholder="Örn: 37.8742, 32.4934">
+    <button class="gpsbtn" onclick="getGPS('o_gps')">Konumumu Otomatik Al</button></div>
+
+    <hr><div class="slabel">Neden Tabela Gerekiyor?</div>
+
+    <div class="fg"><div class="fl"><span class="dot dp"></span>Sorun Türü</div>
+    <div class="cg" id="o_sorun">
+      <button class="chip" onclick="sc(this,'o_sorun','sp')">Tabela hiç yok</button>
+      <button class="chip" onclick="sc(this,'o_sorun','sp')">Yön belirsiz, kaybolunuyor</button>
+      <button class="chip" onclick="sc(this,'o_sorun','sp')">Yoğun kullanılan geçiş</button>
+      <button class="chip" onclick="sc(this,'o_sorun','sp')">Yeni bina / tesis</button>
+      <button class="chip" onclick="sc(this,'o_sorun','sp')">Ziyaretçiler için kafa karıştırıcı</button>
+    </div></div>
+
+    <div class="fg"><div class="fl"><span class="dot dp"></span>Hangi Yönü Göstermeli?</div>
+    <div class="fh">Bu tabela buradan nereyi işaret etmeli?</div>
+    <input type="text" id="o_hedef" placeholder="Örn: Mühendislik Fakültesi + Yurt + Otopark"></div>
+
+    <div class="fg"><div class="fl"><span class="dot dp"></span>Önerilen Tabela Tipi</div>
+    <div class="cg" id="o_tip">
+      <button class="chip" onclick="sc(this,'o_tip','sp')">Direk üstü levha</button>
+      <button class="chip" onclick="sc(this,'o_tip','sp')">Duvara monte</button>
+      <button class="chip" onclick="sc(this,'o_tip','sp')">Zemin tabelası</button>
+      <button class="chip" onclick="sc(this,'o_tip','sp')">Elektronik / LED</button>
+    </div></div>
+
+    <div class="fg"><div class="fl"><span class="dot dp"></span>Öncelik Derecesi</div>
+    <div class="cg" id="o_onc">
+      <button class="chip" onclick="sc(this,'o_onc','sr')">Yüksek — acil gerekli</button>
+      <button class="chip" onclick="sc(this,'o_onc','sy')">Orta — olsa iyi olur</button>
+      <button class="chip" onclick="sc(this,'o_onc','sg')">Düşük — opsiyonel</button>
+    </div></div>
+
+    <hr><div class="slabel">Gerekçe & Kanıt</div>
+
+    <div class="fg"><div class="fl"><span class="dot dp"></span>Gerekçe</div>
+    <div class="fh">Neden bu noktaya ihtiyaç duyduğunu açıkla</div>
+    <textarea id="o_grc" placeholder="Örn: Bu kavşakta yurt yolunu soran birkaç kişiye yön gösterdim, tabela olmadığı için kayboluyorlar."></textarea></div>
+
+    <div class="btnrow">
+      <button class="btn bp2" onclick="savO()">Kaydet + İndir</button>
+      <button class="btn bn"  onclick="newO()">＋ Yeni Öneri</button>
+    </div>
+  </div>
+
+  <div class="svsec">
+    <div class="svhdr"><div class="svtitle">Kaydedilen Öneriler</div><div class="svcnt cp2" id="cnt-o-lbl">0 kayıt</div></div>
+    <div id="list-o"><div class="empty">Henüz öneri kaydedilmedi.</div></div>
+  </div>
+</div>
+
+<div class="ec" id="ecM">
+  <div class="ech">
+    <div><div class="ect ecg">CBS Saha Formu · Mevcut Tabela</div><div style="font-size:10px;color:#666;margin-top:3px;font-family:'Space Mono',monospace;" id="ec_m_t"></div></div>
+    <div class="ecno ecg" id="ec_m_no">T01</div>
+  </div>
+  <div class="ecf"><div class="eck">Konum</div><div class="ecv" id="ec_m_lok">—</div></div>
+  <div class="ecf"><div class="eck">GPS Koordinatı</div><div class="ecv" id="ec_m_gps" style="font-family:'Space Mono',monospace;font-size:12px;">—</div></div>
+  <div class="ecgrid">
+    <div><div class="eck">Dil</div><div class="ecv" id="ec_m_dil">—</div></div>
+    <div><div class="eck">Tip</div><div class="ecv" id="ec_m_tip">—</div></div>
+    <div><div class="eck">Bakım</div><div class="ecv" id="ec_m_bak">—</div></div>
+    <div><div class="eck">Yön Doğruluğu</div><div class="ecv" id="ec_m_yon">—</div></div>
+    <div><div class="eck">Görünürlük</div><div class="ecv" id="ec_m_gor">—</div></div>
+    <div><div class="eck">Okunabilirlik</div><div class="strs" id="ec_m_oku">—</div></div>
+  </div>
+  <div class="ecf" id="ec_m_nw" style="display:none;"><div class="eck">Notlar</div><div class="ecv" id="ec_m_not" style="font-size:12px;line-height:1.5;color:#bbb;"></div></div>
+  <div class="ecfoot"><div class="ecbadge" id="ec_m_bdg">—</div><div class="ecft">CBS · Kampüs Tabela Analizi</div></div>
+</div>
+
+<div class="ec" id="ecO">
+  <div class="ech">
+    <div><div class="ect ecp">CBS Saha Formu · Tabela Önerisi</div><div style="font-size:10px;color:#666;margin-top:3px;font-family:'Space Mono',monospace;" id="ec_o_t"></div></div>
+    <div class="ecno ecp" id="ec_o_no">O01</div>
+  </div>
+  <div class="ecf"><div class="eck">Konum</div><div class="ecv" id="ec_o_lok">—</div></div>
+  <div class="ecf"><div class="eck">GPS Koordinatı</div><div class="ecv" id="ec_o_gps" style="font-family:'Space Mono',monospace;font-size:12px;">—</div></div>
+  <div class="ecgrid">
+    <div><div class="eck">Sorun Türü</div><div class="ecv" id="ec_o_sorun">—</div></div>
+    <div><div class="eck">Öncelik</div><div class="ecv" id="ec_o_onc">—</div></div>
+    <div><div class="eck">Önerilen Tip</div><div class="ecv" id="ec_o_tip">—</div></div>
+    <div><div class="eck">Gösterilecek Yön</div><div class="ecv" id="ec_o_hedef">—</div></div>
+  </div>
+  <div class="ecf"><div class="eck">Gerekçe</div><div class="ecv" id="ec_o_grc" style="font-size:12px;line-height:1.5;color:#bbb;">—</div></div>
+  <div class="ecfoot"><div class="ecbadge ecbo">Yeni Tabela Önerisi</div><div class="ecft">CBS · Kampüs Tabela Analizi</div></div>
+</div>
+
+<div class="toast" id="toast">✓ Kaydedildi</div>
+
+<script>
+let mArr=[], oArr=[], mi=1, oi=1, oku=0;
+
+function switchTab(t){
+  document.getElementById('panel-m').classList.toggle('active',t==='m');
+  document.getElementById('panel-o').classList.toggle('active',t==='o');
+  document.getElementById('tab-m').className='tab-btn'+(t==='m'?' am':'');
+  document.getElementById('tab-o').className='tab-btn'+(t==='o'?' ao':'');
+}
+
+function upCtr(fid,cid){
+  const v=document.getElementById(fid).value;
+  document.getElementById(cid).innerHTML=(v||'???')+'<span>aktif form</span>';
+}
+
+function sc(el,gid,cls){
+  document.querySelectorAll('#'+gid+' .chip').forEach(c=>c.className='chip');
+  el.className='chip '+cls;
+  if(gid.startsWith('g_')) updBadge();
+}
+
+function gc(gid){
+  const s=document.querySelector('#'+gid+' .chip.sg,#'+gid+' .chip.sr,#'+gid+' .chip.sb,#'+gid+' .chip.sy,#'+gid+' .chip.sp');
+  return s?s.textContent.trim():'—';
+}
+
+function setStar(n){
+  oku=n;
+  document.querySelectorAll('#g_oku .star').forEach((b,i)=>b.className='star'+(i<n?' on':''));
+  updBadge();
+}
+
+function updBadge(){
+  const bak=gc('g_bak'),yon=gc('g_yon'),gor=gc('g_gor');
+  const b=document.getElementById('mbadge');
+  const s=bak==='Hasarlı / kırık'||bak==='Düşmüş / yok'||yon==='Hayır, yanlış'||gor==='Görmek çok zor'||(oku>0&&oku<=2);
+  const i=bak==='İyi'&&yon==='Evet, doğru'&&gor==='Kolayca görünüyor'&&oku>=4;
+  if(s){b.style.display='inline-flex';b.className='sbadge bs';b.innerHTML='⚠ Sorunlu tabela';}
+  else if(i){b.style.display='inline-flex';b.className='sbadge bi';b.innerHTML='✓ İyi durumda';}
+  else if(bak!=='—'||yon!=='—'){b.style.display='inline-flex';b.className='sbadge bb';b.innerHTML='◌ Devam ediyor';}
+  else b.style.display='none';
+}
+
+function getDurum(){
+  const bak=gc('g_bak'),yon=gc('g_yon'),gor=gc('g_gor');
+  const s=bak==='Hasarlı / kırık'||bak==='Düşmüş / yok'||yon==='Hayır, yanlış'||gor==='Görmek çok zor'||(oku>0&&oku<=2);
+  const i=bak==='İyi'&&yon==='Evet, doğru'&&gor==='Kolayca görünüyor'&&oku>=4;
+  return s?'s':i?'i':'b';
+}
+
+function getGPS(tid){
+  if(!navigator.geolocation){alert('Tarayıcın konum özelliğini desteklemiyor.');return;}
+  navigator.geolocation.getCurrentPosition(p=>{
+    document.getElementById(tid).value=p.coords.latitude.toFixed(6)+', '+p.coords.longitude.toFixed(6);
+    toast('Konum alındı!',false);
+  },()=>alert('Konum alınamadı. Telefonda dene veya manuel gir.'));
+}
+
+function savM(){
+  const no=document.getElementById('m_no').value.trim()||('T'+String(mi).padStart(2,'0'));
+  const d={no,tarih:new Date().toLocaleString('tr-TR'),lok:document.getElementById('m_lok').value.trim()||'—',gps:document.getElementById('m_gps').value.trim()||'—',dil:gc('g_dil'),tip:gc('g_tip'),oku,bak:gc('g_bak'),yon:gc('g_yon'),gor:gc('g_gor'),not:document.getElementById('m_not').value.trim(),dur:getDurum()};
+  fillM(d);
+  captureCard('ecM', function(c){dl(c,no+'_tabela.png');mArr.push(d);mi++;renderList('m');toast(no+' kaydedildi',false);});
+}
+
+function fillM(d){
+  document.getElementById('ec_m_no').textContent=d.no;
+  document.getElementById('ec_m_t').textContent=d.tarih;
+  document.getElementById('ec_m_lok').textContent=d.lok;
+  document.getElementById('ec_m_gps').textContent=d.gps;
+  document.getElementById('ec_m_dil').textContent=d.dil;
+  document.getElementById('ec_m_tip').textContent=d.tip;
+  document.getElementById('ec_m_bak').textContent=d.bak;
+  document.getElementById('ec_m_yon').textContent=d.yon;
+  document.getElementById('ec_m_gor').textContent=d.gor;
+
+  document.getElementById('ec_m_oku').textContent=d.oku>0?'★'.repeat(d.oku)+'☆'.repeat(5-d.oku):'—';
+  const nw=document.getElementById('ec_m_nw');
+  if(d.not){nw.style.display='block';document.getElementById('ec_m_not').textContent=d.not;}else nw.style.display='none';
+  const b=document.getElementById('ec_m_bdg');
+  if(d.dur==='i'){b.className='ecbadge ecbi';b.textContent='✓ İyi durumda';}
+  else if(d.dur==='s'){b.className='ecbadge ecbs';b.textContent='⚠ Sorunlu';}
+  else{b.className='ecbadge ecbb';b.textContent='◌ Belirsiz';}
+}
+
+function newM(){
+  const nx='T'+String(mi).padStart(2,'0');
+  ['m_no','m_lok','m_gps','m_not'].forEach(id=>document.getElementById(id).value=id==='m_no'?nx:'');
+  oku=0;
+  document.querySelectorAll('#panel-m .chip').forEach(c=>c.className='chip');
+  document.querySelectorAll('.star').forEach(b=>b.className='star');
+  document.getElementById('mbadge').style.display='none';
+  document.getElementById('ctrM').innerHTML=nx+'<span>aktif form</span>';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function savO(){
+  const no=document.getElementById('o_no').value.trim()||('O'+String(oi).padStart(2,'0'));
+  const d={no,tarih:new Date().toLocaleString('tr-TR'),lok:document.getElementById('o_lok').value.trim()||'—',gps:document.getElementById('o_gps').value.trim()||'—',sorun:gc('o_sorun'),tip:gc('o_tip'),onc:gc('o_onc'),hedef:document.getElementById('o_hedef').value.trim()||'—',grc:document.getElementById('o_grc').value.trim()||'—'};
+  fillO(d);
+  captureCard('ecO', function(c){dl(c,no+'_oneri.png');oArr.push(d);oi++;renderList('o');toast(no+' kaydedildi',true);});
+}
+
+function fillO(d){
+  document.getElementById('ec_o_no').textContent=d.no;
+  document.getElementById('ec_o_t').textContent=d.tarih;
+  document.getElementById('ec_o_lok').textContent=d.lok;
+  document.getElementById('ec_o_gps').textContent=d.gps;
+  document.getElementById('ec_o_sorun').textContent=d.sorun;
+  document.getElementById('ec_o_tip').textContent=d.tip;
+  document.getElementById('ec_o_onc').textContent=d.onc;
+  document.getElementById('ec_o_hedef').textContent=d.hedef;
+  document.getElementById('ec_o_grc').textContent=d.grc;
+}
+
+function newO(){
+  const nx='O'+String(oi).padStart(2,'0');
+  ['o_no','o_lok','o_gps','o_hedef','o_grc'].forEach(id=>document.getElementById(id).value=id==='o_no'?nx:'');
+  document.querySelectorAll('#panel-o .chip').forEach(c=>c.className='chip');
+  document.getElementById('ctrO').innerHTML=nx+'<span>aktif öneri</span>';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function renderList(t){
+  const arr=t==='m'?mArr:oArr;
+  document.getElementById('cnt-'+t+'-lbl').textContent=arr.length+' kayıt';
+  document.getElementById('cnt-'+t).textContent=arr.length;
+  const el=document.getElementById('list-'+t);
+  if(!arr.length){el.innerHTML=t==='m'?'<div class="empty">Henüz kayıt yok.</div>':'<div class="empty">Henüz öneri kaydedilmedi.</div>';return;}
+  el.innerHTML=arr.slice().reverse().map(d=>{
+    const ip=t==='o';
+    const sc=ip?'sto':(d.dur==='i'?'sti':d.dur==='s'?'sts':'stb');
+    const st=ip?'Öneri':(d.dur==='i'?'✓ İyi':d.dur==='s'?'⚠ Sorunlu':'◌ Belirsiz');
+    const mt=ip?(d.sorun!=='—'?d.sorun:'')+(d.onc!=='—'?' · '+d.onc:''):(d.dil!=='—'?d.dil:'')+(d.oku>0?' · '+'★'.repeat(d.oku):'')+(d.bak!=='—'?' · '+d.bak:'');
+    return `<div class="si"><div class="sil"><div class="sino">${d.no} · ${d.tarih}</div><div class="siloc">${d.lok}</div><div class="simeta">${mt}</div></div><div class="sstatus ${sc}">${st}</div><button class="dln" onclick='reDl(${JSON.stringify(d)},"${t}")'>↓ PNG</button></div>`;
+  }).join('');
+}
+
+function reDl(d,t){
+  if(t==='m'){fillM(d);captureCard('ecM',function(c){dl(c,d.no+'_tabela.png');});}
+  else{fillO(d);captureCard('ecO',function(c){dl(c,d.no+'_oneri.png');});}
+}
+
+function captureCard(id, cb){
+  const el=document.getElementById(id);
+  el.style.top='0';
+  el.style.left='0';
+  el.style.zIndex='-1';
+  setTimeout(()=>html2canvas(el,{backgroundColor:'#1a1a1a',scale:2,useCORS:true,logging:false,scrollX:0,scrollY:0}).then(c=>{
+    el.style.top='-9999px';
+    el.style.left='0';
+    el.style.zIndex='';
+    cb(c);
+  }),150);
+}
+
+function dl(canvas,name){const a=document.createElement('a');a.download=name;a.href=canvas.toDataURL('image/png');a.click();}
+
+function toast(msg,purple){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast'+(purple?' pt':'');
+  t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+document.getElementById('m_no').value='T01';
+document.getElementById('o_no').value='O01';
+</script>
+</body>
+</html>
